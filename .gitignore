@@ -1,56 +1,53 @@
 # src: .gitignore
-# @(#) : main ignore settings: aglabo/.github
+# @(#) : git ignore basic settings
 #
-# Copyright (c) 2025- atsushifx <http://github.com/atsushifx>
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
 #
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 
-# default: ignore all files
+## ------------------------------------------------------------
+##   default: ignore all files
+# ignore all
 *
 
-## General
-# Profile
-!/profile
-!/profile/*.md
+## ---------------------------------------------------------------
+##   General settings, documents, configs, scripts
 
+## Basic Documents
 # Allow README, LICENSE, CONTRIBUTING
 !**/README*
 !**/LICENSE*
 !**/CONTRIBUTING*
 
+# Allow version up documents
+!**/CHANGELOG*
+!**/Release-Note*
+
 # Allow .github directories
 !.github/
 !.github/**
 
-# Allow git settings
-!/.git*
-
-# Allow other ignore
-!*ignore
-
 # Allow editorconfig
 !**/.editorconfig
 
-# Allow settings
-!**/settings.json
-
-## Allow Global Configs
-# submodule path only: files inside the submodule follow its own .gitignore
-!/global-configs
-
 ## Root configs
+# allow on ext
+!*.json
+!*.jsonc
+!*.yaml
+!*.yml
+!*rc
+!*spec
+
+# allow pnpm packages
 !**/package.json
 !**/pnpm-lock.yaml
-!**/renovate.json
-!**/lefthook.yml
-!**/dprint.jsonc
-!**/.shellspec
-!**/.mcp.json
-!**/CHANGELOG.*
-!**/Release-Note.*
 
-## Project directories
+# allow shell settings
+!**/.shellspec
+
+## Project general directories, configs, scripts
 # config files
 !configs/
 !configs/**
@@ -62,52 +59,79 @@
 !configs/**/*.js
 !configs/**/*.mjs
 
-# runners & scripts
+## Scripts
+# runners (for pnpm scripts)
 !/runners
 !/runners/**
 !/runners/**/*.sh
+!/runners/**/*.ts
+
+# scripts (develop environment, ...)
 !/scripts
 !/scripts/**
 !/scripts/**/*.sh
 !/scripts/**/*.ts
 
-## AI Agents
-# General
-!**/AGENTS.md
+# Documents
+!/docs/
+!/docs/**/
+!/docs/**/*.md
+!/docs/**/*.mdx
 
-# claude code
+
+## AI Agents
+# AI Agents general
+!**/AGENT.md
 !**/CLAUDE*.md
 
 # allowlist details: .claude/.gitignore
 !.claude/
-!**/CLAUDE*.md
-!.claude/
-!.claude/agents/
-!.claude/agents/**
-!.claude/rules/
-!.claude/rules/**
-!.claude/commands/
-!.claude/commands/**
+!.claude/**/
+!.claude/**/*.md
 
 ##  Editor
 #   VSCode
 !.vscode/
+!.vscode/**/
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
+
+
+# cspell settings, dictionaries
 !.vscode/cspell*
-!.vscode/cspell*/**
+!.vscode/cspell*/**/
+!.vscode/cspell*/**/*.dic
+
+# Allow settings
+!**/settings.json
+**/*.local.*
 
 
-##  Git
+## ----------------------------------------------------------------
+##   Project Specific
+!/profile
+!/profile/**/
+!/profile/**/*.md
+
+
+## ---------------------------------------------------------------
+##   Allow settings/ignore
+## ---------------------------------------------------------------
+
+# Allow settings
+!**/settings.json
+**/*.local.*
+
 # allow all gitignore
 !**/.gitignore
+!**/*ignore
 
-
-## Deny rules (keep last)
-# default deny rules
+## ---------------------------------------------------------------
+##  Re-exclude: secrets and generated files
+##  Must stay last: these rules undo the broad allow rules above
 
 #   OS specific files
 .DS_Store
@@ -128,7 +152,7 @@ thumbs.db
 **/*~
 **/*.tmp
 **/*.swp
-**/*.lock
+# **/*.lock # track *.lock
 
 #   session files
 **/*session.json
@@ -138,10 +162,22 @@ thumbs.db
 **/.env*
 !.env.example
 
+
+#   API keys / credentials
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*apikey*
+**/*api-key*
+**/*api_key*
+
 #   temporary directories
 **/temp
 **/tmp
 
 #   node
 **/node_modules/
+**/dist/
 **/.pnpm-store/
+
