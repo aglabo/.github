@@ -33,16 +33,16 @@ actionlint (jactionlint), ghalint, pnpm 12
 ## 重要コマンド
 
 ```bash
-pnpm install              # Install deps and run scripts/setup-dev-env.sh (prepare)
-lefthook install          # Install git hooks
-pnpm run format:dprint    # Format all files
-pnpm run check:dprint     # Check formatting
-pnpm run lint:markdown    # markdownlint  (runners/run-markdownlint.sh)
-pnpm run lint:text        # textlint      (runners/run-textlint.sh)
-pnpm run lint:gha         # actionlint + ghalint
-pnpm run lint:spells      # cspell
-pnpm run scan:secrets     # betterleaks + secretlint
-git commit                # Commit with AI-generated message
+pnpm install           # Install deps and run scripts/setup-dev-env.sh (prepare)
+lefthook install       # Install git hooks
+pnpm run format:dprint # Format all files
+pnpm run check:dprint  # Check formatting
+pnpm run lint:markdown # markdownlint  (runners/run-markdownlint.sh)
+pnpm run lint:text     # textlint      (runners/run-textlint.sh)
+pnpm run lint:gha      # actionlint + ghalint
+pnpm run lint:spells   # cspell
+pnpm run scan:secrets  # betterleaks + secretlint
+git commit             # Commit with AI-generated message
 ```
 
 ## Git Hooks (lefthook)
