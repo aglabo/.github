@@ -1,29 +1,77 @@
 #!/usr/bin/env bash
-# src: ./scripts/setup-dev-env.sh
-# @(#) : Install lefthook in local development environment only
+# src: scripts/setup-dev-env.sh
+# @(#) : install local dev tools (lefthook hooks, shellspec, aglabo); skipped in CI
 #
-# Copyright (c) 2026- atsushifx <http://github.com/atsushifx>
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
 #
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
-#
 
 set -euo pipefail
+
+_AGLA_LIB_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/libs"
+# shellcheck source=libs/args.lib.sh disable=SC1091
+. "${_AGLA_LIB_DIR}/args.lib.sh"
+
+##
+# @description Display usage information
+# @stdout Help message
+display_help() {
+  cat << EOF
+Usage: bash scripts/setup-dev-env.sh [-h|--help] [shellspec-dir]
+  shellspec-dir  shellspec installation directory (default: .tools/shellspec)
+EOF
+}
+
+##
+# @description Parse command-line arguments
+# @arg $@ string Command-line arguments
+# @set OPTIONS[SHELLSPEC_DIR] shellspec installation directory (empty if not given)
+# @set OPTIONS[SHOW_HELP] true when -h or --help is given
+# @stderr Error message on an invalid argument
+# @return 0 On success
+# @return 1 On an invalid argument
+_parse_args() {
+  args_init
+  args_positional SHELLSPEC_DIR
+  args_rest # extra arguments are ignored
+
+  if ! parse_args "$@"; then
+    echo "Error: ${ARGS_ERROR}" >&2
+    return 1
+  fi
+}
 
 ##
 # @description Detect if running in CI environment
 # @return 0 If CI environment detected
 # @return 1 If not in CI environment
 is_ci_environment() {
-  [[ -n "${CI:-}" ]] ||               # Generic CI
-    [[ -n "${GITHUB_ACTIONS:-}" ]] || # GitHub Actions
-    [[ -n "${GITLAB_CI:-}" ]] ||      # GitLab CI
-    [[ -n "${CIRCLECI:-}" ]] ||       # CircleCI
-    [[ -n "${JENKINS_HOME:-}" ]] ||   # Jenkins
-    [[ -n "${TRAVIS:-}" ]] ||         # Travis CI
-    [[ -n "${BUILDKITE:-}" ]] ||      # Buildkite
-    [[ -n "${DRONE:-}" ]] ||          # Drone CI
-    [[ -n "${TF_BUILD:-}" ]]          # Azure Pipelines
+  [[ -n ${CI:-} ]] \
+    ||
+    # Generic CI
+    [[ -n ${GITHUB_ACTIONS:-} ]] \
+    ||
+    # GitHub Actions
+    [[ -n ${GITLAB_CI:-} ]] \
+    ||
+    # GitLab CI
+    [[ -n ${CIRCLECI:-} ]] \
+    ||
+    # CircleCI
+    [[ -n ${JENKINS_HOME:-} ]] \
+    ||
+    # Jenkins
+    [[ -n ${TRAVIS:-} ]] \
+    ||
+    # Travis CI
+    [[ -n ${BUILDKITE:-} ]] \
+    ||
+    # Buildkite
+    [[ -n ${DRONE:-} ]] \
+    ||
+    # Drone CI
+    [[ -n ${TF_BUILD:-} ]] # Azure Pipelines
 }
 
 ##
@@ -31,7 +79,7 @@ is_ci_environment() {
 # @return 0 If the lefthook command is found
 # @return 1 If the lefthook command is not found
 is_lefthook_available() {
-  command -v lefthook >/dev/null 2>&1
+  command -v lefthook > /dev/null 2>&1
 }
 
 ##
@@ -40,7 +88,7 @@ is_lefthook_available() {
 # @return 0 If the hooks are installed
 # @return 1 If the hooks are not installed
 is_lefthook_installed() {
-  lefthook check-install >/dev/null 2>&1
+  lefthook check-install > /dev/null 2>&1
 }
 
 ##
@@ -97,14 +145,14 @@ setup_shellspec() {
   echo "Installing shellspec to $install_dir..."
 
   # Clone shellspec repository
-  if git clone --depth 1 https://github.com/shellspec/shellspec.git "$install_dir" >/dev/null 2>&1; then
+  if git clone --depth 1 https://github.com/shellspec/shellspec.git "$install_dir" > /dev/null 2>&1; then
     echo "shellspec installed successfully to $install_dir"
     echo "Add to PATH: export PATH=\"\$PWD/$install_dir:\$PATH\""
     return 0
   fi
 
   echo "Error: shellspec installation failed" >&2
-  if [[ -d "$install_dir" ]]; then
+  if [[ -d $install_dir ]]; then
     echo "Hint: $install_dir already exists but is incomplete. Remove it and retry." >&2
   fi
   return 1
@@ -132,12 +180,12 @@ _clone_agla_tool() {
   local repo="$1"
   local install_dir="$2"
 
-  if git clone --depth 1 "https://github.com/aglabo/${repo}.git" "$install_dir" >/dev/null 2>&1; then
+  if git clone --depth 1 "https://github.com/aglabo/${repo}.git" "$install_dir" > /dev/null 2>&1; then
     return 0
   fi
 
   echo "Error: $repo installation failed" >&2
-  if [[ -d "$install_dir" ]]; then
+  if [[ -d $install_dir ]]; then
     echo "Hint: $install_dir already exists but is incomplete. Remove it and retry." >&2
   fi
   return 1
@@ -169,7 +217,7 @@ setup_agla_tool() {
   fi
 
   # Install dependencies (tool wrappers require node_modules/.bin)
-  if ! pnpm --dir "$install_dir" install --frozen-lockfile >/dev/null 2>&1; then
+  if ! pnpm --dir "$install_dir" install --frozen-lockfile > /dev/null 2>&1; then
     echo "Error: $repo pnpm install failed" >&2
     echo "Hint: run 'pnpm --dir \"$install_dir\" install --frozen-lockfile' manually." >&2
     return 1
@@ -186,6 +234,13 @@ setup_agla_tool() {
 # @return 0 If every setup step succeeded or was skipped
 # @return 1 If any setup step failed
 main() {
+  _parse_args "$@" || return 1
+
+  if [[ ${OPTIONS[SHOW_HELP]} == true ]]; then
+    display_help
+    return 0
+  fi
+
   # Skip in CI environment
   if is_ci_environment; then
     echo "CI environment detected. Skipping dev tools install."
@@ -194,7 +249,7 @@ main() {
 
   echo "Local development environment detected."
 
-  local shellspec_dir="${1:-.tools/shellspec}"
+  local shellspec_dir="${OPTIONS[SHELLSPEC_DIR]:-.tools/shellspec}"
   local status=0
 
   # Run every setup step, then report whether any of them failed
@@ -207,7 +262,7 @@ main() {
 }
 
 # Skip execution when this script is sourced
-if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
   return 0
 fi
 
